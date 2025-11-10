@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Nursing Home Arrangements</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#4f46e5" />
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Nursing">
+  <meta name="mobile-web-app-capable" content="yes">
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --bg-grad: radial-gradient(1200px 600px at 0% -10%, #e8ecff 0%, transparent 50%),
+                 radial-gradient(900px 500px at 100% 0%, #ffecec 0%, transparent 50%),
+                 linear-gradient(#f9fafb,#f6f7fb);
+      --panel:#fff; --ink:#101113; --muted:#667085; --ring:#e7e9ee;
+      --brand:#4f46e5; --good:#22c55e; --danger:#ef4444; --warn:#fb923c;
+      --r:18px; --shadow:0 6px 22px rgba(16,17,19,.06), 0 1px 2px rgba(16,17,19,.03);
+    }
+    *{box-sizing:border-box} html,body{margin:0;padding:0}
+    body{color:var(--ink);background:var(--bg-grad);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Helvetica,Arial}
+    a{color:inherit;text-decoration:none}
+
+    header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.75);backdrop-filter:blur(8px);border-bottom:1px solid var(--ring)}
+    .header-inner{max-width:1120px;margin:auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:38px;height:38px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800}
+    h1{font-size:20px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:2px}
+
+    .container{max-width:1120px;margin:auto;padding:24px}
+    .panel{background:var(--panel);border:1px solid var(--ring);border-radius:var(--r);box-shadow:var(--shadow)}
+    .body{padding:16px}
+    .grid{display:grid;gap:14px}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+
+    .btn{border:1px solid var(--ring);background:#fff;color:var(--ink);border-radius:999px;padding:9px 14px;font-weight:700;cursor:pointer;transition:transform .06s, box-shadow .2s}
+    .btn:hover{box-shadow:0 3px 14px rgba(0,0,0,.06)} .btn:active{transform:translateY(1px)}
+    .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+    .btn.good{background:var(--good);border-color:var(--good);color:#fff}
+    .btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+    .btn.small{padding:6px 10px}
+
+    input,select,textarea{width:100%;padding:12px;border:1px solid var(--ring);border-radius:14px;outline:none;background:#fff;transition:box-shadow .2s,border-color .2s}
+    input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px #4f46e51c;border-color:#4f46e5}
+
+    .toolbar{display:grid;grid-template-columns:1fr 220px auto;gap:10px}
+    @media(max-width:860px){.toolbar{grid-template-columns:1fr}}
+
+    .chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--ring);border-radius:999px;padding:4px 10px;font-size:12px;background:#fff}
+    .chip.soon{border-color:#fdba74;color:#b45309;background:#fff7ed}
+    .muted{color:var(--muted)} .tiny{font-size:12px}
+    .title{font-weight:900;margin:2px 0 4px}
+    .avatar{width:42px;height:42px;border-radius:999px;border:1px solid var(--ring);background:#eef2ff;display:grid;place-items:center;font-weight:800;font-size:12px;overflow:hidden}
+    .avatar img{width:100%;height:100%;object-fit:cover}
+
+    .card{background:#fff;border:1px solid var(--ring);border-radius:16px;box-shadow:var(--shadow);cursor:pointer;transition:transform .06s,box-shadow .2s}
+    .card:hover{box-shadow:0 10px 24px rgba(0,0,0,.08);transform:translateY(-1px)}
+    .card .body{padding:14px}
+
+    [data-admin="false"] .admin-only{display:none !important;}
+    [data-admin="true"] .user-only{display:initial;}
+
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
+    .modal.active{display:flex}
+    .modal .panel{max-width:740px;width:100%}
+
+    .section-title{font-size:16px;font-weight:900;margin:16px 4px 10px}
+  </style>
+</head>
+
+<body data-admin="false">
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo">NH</div>
+        <div>
+          <h1>Nursing Home Arrangements</h1>
+          <div class="sub">Plan, publish & join activities</div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" id="openHome">Register home</button>
+        <button class="btn" id="openActivity">Post activity</button>
+        <button class="btn primary" id="openSubscribe">Subscribe (Email/SMS)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="panel">
+      <div class="body">
+        <div class="toolbar">
+          <input id="search" placeholder="Search activities or homes…" />
+          <select id="homeFilter"></select>
+          <button class="btn" id="exportActivities">Export activities</button>
+        </div>
+        <div class="tiny muted" style="margin-top:8px">Export includes only activities (no homes, no subscribers, no personal data).</div>
+      </div>
+    </div>
+
+    <div class="section-title">Upcoming activities</div>
+    <div id="activityList" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px"></div>
+
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px;margin-top:18px">
+      <div class="panel">
+        <div class="body">
+          <div class="section-title" style="margin:0 0 8px 0">Registered nursing homes</div>
+          <div id="homeList" class="grid"></div>
+        </div>
+      </div>
+      <div class="panel admin-only">
+        <div class="body">
+          <div class="section-title" style="margin:0 0 8px 0">Admin tools</div>
+          <div class="row">
+            <label class="btn" for="importFile">Import activities</label>
+            <input type="file" id="importFile" accept="application/json" style="display:none" />
+            <button class="btn" id="exportActivitiesAdmin">Export activities</button>
+            <button class="btn danger" id="resetBtn">Reset demo</button>
+          </div>
+          <div class="tiny muted" style="margin-top:8px">Admin mode activates via secret URL <code>?admin=1</code>.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
+      <div class="panel" id="homeFormCard">
+        <div class="body">
+          <div class="section-title" style="margin:0 0 8px 0">Add nursing home</div>
+          <form id="homeForm" class="grid" style="gap:10px">
+            <div><label>Name</label><input name="name" placeholder="Solgløtt Sykehjem" required /></div>
+            <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+              <div><label>City</label><input name="city" placeholder="Oslo" /></div>
+              <div><label>Contact email</label><input name="email" type="email" placeholder="kontakt@…" /></div>
+            </div>
+            <div><label>Logo URL (optional)</label><input name="logo" placeholder="https://…" /></div>
+            <div class="between"><span class="tiny muted">Tip: you can edit or add more later</span><button class="btn good" type="submit">Add nursing home</button></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="panel" id="activityFormCard">
+        <div class="body">
+          <div class="section-title" style="margin:0 0 8px 0">Post activity</div>
+          <form id="activityForm" class="grid" style="gap:10px">
+            <div><label>Nursing home</label><select name="homeId" id="activityHome"></select></div>
+            <div><label>Title</label><input name="title" placeholder="Bingo evening" required /></div>
+            <div><label>Description</label><textarea name="description" rows="3" placeholder="What will happen"></textarea></div>
+            <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+              <div><label>Starts at</label><input name="startsAt" type="datetime-local" required /></div>
+              <div><label>Location</label><input name="location" placeholder="Fellesrommet" /></div>
+            </div>
+            <div class="between"><span class="tiny muted">Subscribers will be notified (demo)</span><button class="btn primary" type="submit">Publish activity</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Activity detail modal -->
+  <div class="modal" id="activityModal">
+    <div class="panel">
+      <div class="body">
+        <div class="between">
+          <div class="title" id="m_title" style="font-size:20px"></div>
+          <button class="btn small" id="m_close">Close</button>
+        </div>
+        <div class="tiny muted" id="m_time"></div>
+        <div class="row" style="margin-top:8px">
+          <span class="chip" id="m_location">On-site</span>
+          <span class="chip" id="m_count">0 joined</span>
+          <span class="chip" id="m_homeName"></span>
+        </div>
+        <p id="m_desc" style="margin-top:10px"></p>
+        <div id="m_fun" class="tiny" style="margin-top:6px;color:#4b5563"></div>
+        <div class="between" style="margin-top:12px">
+          <div class="tiny muted">Join to get a reminder. You can unjoin anytime.</div>
+          <div class="row">
+            <button class="btn good user-only" id="m_join">Join</button>
+            <button class="btn primary user-only" id="m_unjoin" style="display:none">Unjoin</button>
+            <button class="btn danger admin-only" id="m_delete">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Utilities ----------
+    const uid = () => Math.random().toString(36).slice(2)+Date.now().toString(36);
+    const $ = s => document.querySelector(s);
+    const $$ = s => Array.from(document.querySelectorAll(s));
+    const initials = n => (n||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+    const nowPlus = h => new Date(Date.now()+h*3600000);
+
+    const KEYS={homes:'nh:homes',activities:'nh:activities',attendees:'nh:attendees',subs:'nh:subs',device:'nh:device'};
+    const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+    const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+
+    // Device id (used for join/unjoin without names)
+    let deviceId = localStorage.getItem(KEYS.device);
+    if(!deviceId){ deviceId = uid(); localStorage.setItem(KEYS.device, deviceId); }
+
+    // Admin via secret URL ?admin=1
+    const url = new URL(location.href);
+    const isAdmin = url.searchParams.get('admin') === '1';
+    document.body.setAttribute('data-admin', isAdmin ? 'true' : 'false');
+
+    // ---------- Seed data ----------
+    let homes = load(KEYS.homes, []);
+    let activities = load(KEYS.activities, []);
+    let attendees = load(KEYS.attendees, {});
+    let subs = load(KEYS.subs, []);
+
+    const FUN = [
+      'Fun fact: This home has a weekly waffle tradition 🧇',
+      'Fun fact: Built in the 1950s and fully renovated in 2019.',
+      'Fun fact: The garden has over 30 different flowers in summer 🌼',
+      'Fun fact: Residents run a small book club every Thursday.',
+      'Fun fact: The piano in the lobby is tuned monthly 🎹',
+    ];
+
+    function seedIfEmpty(){
+      if(homes.length) return;
+      const osloHomes = [
+        'Frogner Omsorgssenter','Majorstuen Sykehjem','Grünerløkka Pleie','St. Hanshaugen Omsorg',
+        'Sagene Sykehjem','Torshov Omsorg','Uranienborg Pleie','Vika Seniorheim',
+        'Gamle Oslo Helsehus','Bjørvika Omsorg'
+      ].map(name => ({ id: uid(), name, city:'Oslo', contactEmail: name.toLowerCase().replace(/[^a-z]/g,'')+'@example.no' }));
+
+      homes = osloHomes;
+      homes.forEach((h, idx)=>{
+        const count = (idx % 2) ? 2 : 1;
+        for(let i=0;i<count;i++){
+          const when = nowPlus(24*(2+i) + (idx%6)*2);
+          activities.push({
+            id: uid(),
+            homeId: h.id,
+            title: i===0 ? 'Kaffe & bingo' : 'Sangstund med kor',
+            description: i===0 ? 'Rolig bingo ettermiddag med kaffe og småkaker.' : 'Lokalt kor kommer på besøk for allsang.',
+            startsAt: when.toISOString(),
+            location: i===0 ? 'Fellesrommet' : 'Hagestuen'
+          });
+        }
+      });
+      save(KEYS.homes, homes); save(KEYS.activities, activities);
+      save(KEYS.attendees, attendees); save(KEYS.subs, subs);
+    }
+    seedIfEmpty();
+
+    // ---------- Elements ----------
+    const searchEl=$('#search'), homeFilterEl=$('#homeFilter'), listEl=$('#activityList');
+    const homeListEl=$('#homeList'), activityHomeEl=$('#activityHome');
+    const exportBtn=$('#exportActivities'), exportAdminBtn=$('#exportActivitiesAdmin'), importFile=$('#importFile'), resetBtn=$('#resetBtn');
+
+    // modal elements
+    const modal=$('#activityModal'), mTitle=$('#m_title'), mTime=$('#m_time'), mLocation=$('#m_location'), mCount=$('#m_count'), mHomeName=$('#m_homeName'), mDesc=$('#m_desc'), mFun=$('#m_fun'), mJoin=$('#m_join'), mUnjoin=$('#m_unjoin'), mDelete=$('#m_delete'), mClose=$('#m_close');
+    let currentActivityId=null;
+
+    // ---------- Rendering ----------
+    function renderFilters(){
+      homeFilterEl.innerHTML = `<option value="all">All nursing homes</option>` + homes.map(h=>`<option value="${h.id}">${h.name}</option>`).join('');
+    }
+    function syncSelects(){
+      activityHomeEl.innerHTML = homes.map(h=>`<option value="${h.id}">${h.name}</option>`).join('');
+      const dt=new Date(Date.now()+3600000).toISOString().slice(0,16);
+      $('#activityForm').querySelector('input[name="startsAt"]').value=dt;
+    }
+    function renderHomes(){
+      homeListEl.innerHTML = homes.map(h=>`
+        <div class="panel" style="padding:10px;border-radius:14px">
+          <div class="between">
+            <div class="row" style="align-items:center">
+              <div class="avatar">${initials(h.name)}</div>
+              <div>
+                <div class="title">${h.name}</div>
+                <div class="tiny muted">${h.city}</div>
+              </div>
+            </div>
+            <div class="row admin-only">
+              <span class="tiny muted">${h.contactEmail}</span>
+              <button class="btn small danger" onclick="removeHome('${h.id}')">Remove</button>
+            </div>
+            <div class="tiny muted user-only">${h.contactEmail}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+    function isJoined(id){
+      const list = attendees[id] || [];
+      return list.includes(deviceId);
+    }
+    function renderActivities(){
+      const q=(searchEl.value||'').toLowerCase();
+      const filterId=homeFilterEl.value || 'all';
+      const now=Date.now();
+      const visible=activities
+        .filter(a=>new Date(a.startsAt).getTime()>=now)
+        .filter(a=>filterId==='all'?true:a.homeId===filterId)
+        .filter(a=>{
+          if(!q) return true;
+          const h=homes.find(x=>x.id===a.homeId);
+          return (a.title+' '+(a.description||'')+' '+(h?.name||'')).toLowerCase().includes(q);
+        })
+        .sort((a,b)=>new Date(a.startsAt)-new Date(b.startsAt));
+
+      listEl.innerHTML = visible.map(a=>{
+        const h=homes.find(x=>x.id===a.homeId);
+        const count=(attendees[a.id]||[]).length;
+        const soon=(new Date(a.startsAt).getTime()-Date.now())<86400000;
+        const joined=isJoined(a.id);
+        return `
+        <div class="card" onclick="openActivity('${a.id}')">
+          <div class="body">
+            <div class="row tiny" style="margin-bottom:8px">
+              <span class="chip ${soon?'soon':''}">${new Date(a.startsAt).toLocaleString()}</span>
+              <span class="chip">${a.location||'On-site'}</span>
+              <span class="chip">${count} joined</span>
+            </div>
+            <div class="title" style="font-size:18px">${a.title}</div>
+            <div class="muted tiny" style="margin-top:4px">${a.description||''}</div>
+            <div class="row" style="align-items:center;margin-top:10px">
+              <div class="avatar">${initials(h?.name)}</div>
+              <div class="tiny">
+                <div><b>${h?.name||'Unknown home'}</b></div>
+                <div class="muted">${h?.city||''}</div>
+              </div>
+              <div style="margin-left:auto">
+                <span class="chip" style="background:${joined?'#eafff0':'#eef2ff'};border-color:${joined?'#b7f5cf':'#dbe0ff'}">${joined?'Joined':'Details'}</span>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join('') || `<div class="panel"><div class="body muted">No upcoming activities match your filters.</div></div>`;
+    }
+
+    // ---------- Activity modal ----------
+    window.openActivity = function(id){
+      currentActivityId=id;
+      const a=activities.find(x=>x.id===id); const h=homes.find(x=>x.id===a.homeId);
+      mTitle.textContent=a.title;
+      mTime.textContent=new Date(a.startsAt).toLocaleString();
+      mLocation.textContent=a.location||'On-site';
+      mCount.textContent=`${(attendees[a.id]||[]).length} joined`;
+      mHomeName.textContent=h?.name||'Unknown home';
+      mDesc.textContent=a.description||'';
+      mFun.textContent = FUN[Math.floor(Math.random()*FUN.length)];
+      const joined=isJoined(id);
+      mJoin.style.display = joined ? 'none' : 'inline-block';
+      mUnjoin.style.display = joined ? 'inline-block' : 'none';
+      mDelete.onclick = ()=>deleteActivity(id);
+      modal.classList.add('active');
+    };
+    mClose.onclick = ()=>modal.classList.remove('active');
+    modal.addEventListener('click', (e)=>{ if(e.target===modal) modal.classList.remove('active'); });
+
+    // Join/unjoin with notification prompt
+    function promptNotify(homeId){
+      const answer = confirm('Do you want notifications for activities?\nOK = Yes, choose scope; Cancel = No.');
+      if(!answer) return;
+      const email = prompt('Enter your email for notifications (required):');
+      if(!email) return alert('No email entered. You can subscribe later from the header.');
+      const scope = confirm('Subscribe to ALL homes?\nOK = All homes, Cancel = Only this home.');
+      const homeIds = scope ? '*' : [homeId];
+      subs.push({ id: uid(), type:'email', value: email.trim(), homeIds });
+      save(KEYS.subs, subs);
+      alert('Subscription created ✅');
+    }
+
+    $('#m_join').onclick = ()=>{
+      const id=currentActivityId; const a=activities.find(x=>x.id===id);
+      const list = attendees[id] ? attendees[id].slice() : [];
+      if(!list.includes(deviceId)) list.push(deviceId);
+      attendees[id]=list; save(KEYS.attendees, attendees);
+      renderActivities();
+      openActivity(id); // refresh modal
+      promptNotify(a.homeId);
+    };
+    $('#m_unjoin').onclick = ()=>{
+      const id=currentActivityId;
+      const list = attendees[id] ? attendees[id].slice() : [];
+      const i = list.indexOf(deviceId); if(i>=0) list.splice(i,1);
+      attendees[id]=list; save(KEYS.attendees, attendees);
+      renderActivities();
+      openActivity(id);
+    };
+
+    // ---------- Admin actions ----------
+    window.deleteActivity = function(id){
+      if(!isAdmin) return;
+      if(!confirm('Delete this activity?')) return;
+      activities = activities.filter(a=>a.id!==id);
+      delete attendees[id];
+      save(KEYS.activities, activities); save(KEYS.attendees, attendees);
+      modal.classList.remove('active');
+      renderActivities();
+    };
+    window.removeHome = function(homeId){
+      if(!isAdmin) return;
+      const name=homes.find(h=>h.id===homeId)?.name||'this home';
+      if(!confirm(`Remove "${name}" and its activities?`)) return;
+      const toDel = activities.filter(a=>a.homeId===homeId).map(a=>a.id);
+      activities = activities.filter(a=>a.homeId!==homeId);
+      toDel.forEach(id=>delete attendees[id]);
+      homes = homes.filter(h=>h.id!==homeId);
+      save(KEYS.homes, homes); save(KEYS.activities, activities); save(KEYS.attendees, attendees);
+      renderHomes(); renderActivities(); renderFilters(); syncSelects();
+    };
+
+    // ---------- Forms ----------
+    $('#homeForm').addEventListener('submit',(e)=>{
+      e.preventDefault();
+      const f=new FormData(e.target);
+      const h={id:uid(),name:(f.get('name')||'').toString().trim(),city:(f.get('city')||'').toString().trim(),contactEmail:(f.get('email')||'').toString().trim(),logoUrl:(f.get('logo')||'').toString().trim()};
+      if(!h.name) return alert('Please enter a name');
+      homes.push(h); save(KEYS.homes, homes);
+      e.target.reset(); renderHomes(); renderFilters(); syncSelects();
+      alert('Nursing home added ✅');
+    });
+
+    $('#activityForm').addEventListener('submit',(e)=>{
+      e.preventDefault();
+      const f=new FormData(e.target);
+      const a={id:uid(),homeId:f.get('homeId'),title:(f.get('title')||'').toString().trim(),description:(f.get('description')||'').toString().trim(),startsAt:new Date(f.get('startsAt')).toISOString(),location:(f.get('location')||'').toString().trim()};
+      if(!a.homeId || !a.title) return alert('Please fill the required fields');
+      activities.push(a); save(KEYS.activities, activities);
+      e.target.reset(); syncSelects(); renderActivities();
+    });
+
+    // ---------- Import/Export (activities only) ----------
+    function exportActivities(){
+      const data={activities};
+      const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+      const url=URL.createObjectURL(blob); const a=document.createElement('a');
+      a.href=url; a.download='activities.json'; a.click(); URL.revokeObjectURL(url);
+    }
+    exportBtn.onclick = exportActivities;
+    exportAdminBtn?.addEventListener('click', exportActivities);
+
+    importFile?.addEventListener('change', e=>{
+      const file=e.target.files[0]; if(!file) return;
+      const r=new FileReader();
+      r.onload=()=>{
+        try{
+          const data=JSON.parse(r.result);
+          if(!Array.isArray(data.activities)) throw new Error('Missing activities array');
+          activities=data.activities;
+          Object.keys(attendees).forEach(id=>{ if(!activities.find(a=>a.id===id)) delete attendees[id]; });
+          save(KEYS.activities,activities); save(KEYS.attendees,attendees);
+          renderActivities(); alert('Activities imported ✅');
+        }catch(err){ alert('Invalid activities JSON'); }
+      };
+      r.readAsText(file); e.target.value='';
+    });
+
+    resetBtn?.addEventListener('click', ()=>{
+      if(!confirm('Reset ALL data and seed demo content?')) return;
+      localStorage.removeItem(KEYS.homes); localStorage.removeItem(KEYS.activities); localStorage.removeItem(KEYS.attendees);
+      homes=[]; activities=[]; attendees={}; seedIfEmpty(); renderAll();
+    });
+
+    // ---------- Scroll shortcuts ----------
+    $('#openHome').onclick=()=>$('#homeFormCard').scrollIntoView({behavior:'smooth'});
+    $('#openActivity').onclick=()=>$('#activityFormCard').scrollIntoView({behavior:'smooth'});
+    $('#openSubscribe').onclick=()=>alert('In a real app, this would open an email/SMS subscribe flow via backend.\nJoining also offers quick notifications with your email.');
+
+    // ---------- First render ----------
+    function renderAll(){ renderFilters(); syncSelects(); renderHomes(); renderActivities(); }
+    renderAll();
+
+    // live search/filter
+    searchEl.oninput = renderActivities;
+    homeFilterEl.onchange = renderActivities;
+  </script>
+
+  <!-- Register SW once, at the very end -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .then(() => console.log('SW registered'))
+          .catch(err => console.warn('SW registration failed', err));
+      });
+    }
+  </script>
+</body>
+</html>
